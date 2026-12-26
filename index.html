@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1C142B" />
+  <title>A Little Universe for Max</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/star.svg" />
+
+  <!-- Elegant handwritten + editorial serif + clean modern sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Core Styles -->
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+  <link rel="stylesheet" href="./css/sections.css" />
+
+  <!-- Pinned Three.js ES module import map (no build step) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <!-- Pinned GSAP + ScrollTrigger (defer so DOM renders smoothly) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+</head>
+<body class="is-welcome-locked">
+  <!-- Layered atmospheric twilight sky + WebGL universe -->
+  <div class="cosmos-backdrop" aria-hidden="true">
+    <div class="cosmos-gradient"></div>
+    <div class="cosmos-glow cosmos-glow--lavender"></div>
+    <div class="cosmos-glow cosmos-glow--blush"></div>
+    <div class="cosmos-glow cosmos-glow--peach"></div>
+    <div class="cosmos-glow cosmos-glow--gold"></div>
+    <div class="cosmos-moon">
+      <div class="cosmos-moon__halo"></div>
+      <div class="cosmos-moon__disc"></div>
+    </div>
+    <canvas id="universe-canvas" class="universe-canvas"></canvas>
+    <div class="cosmos-butterflies" id="cosmos-butterflies"></div>
+    <div class="cosmos-vignette"></div>
+  </div>
+
+  <!-- Minimal top progress / brand whisper (revealed after entering) -->
+  <header class="site-header" id="site-header" aria-label="Universe navigation">
+    <a href="#welcome" class="site-header__brand" data-config-text="brandWhisper"></a>
+    <span class="site-header__chapter" id="active-chapter-label"></span>
+  </header>
+
+  <!-- Subtle vertical star-dot section navigation -->
+  <nav class="star-nav" id="star-nav" aria-label="Section navigation"></nav>
+
+  <!-- Main scrollable story -->
+  <main id="universe-main">
+    <!-- 1. WELCOME -->
+    <section id="welcome" class="section section--welcome" aria-labelledby="welcome-title">
+      <div class="welcome-stage">
+        <div class="welcome-crest" aria-hidden="true">
+          <span class="sparkle-glyph">✦</span>
+          <span class="welcome-crescent"></span>
+          <span class="sparkle-glyph sparkle-glyph--sm">✧</span>
+        </div>
+        <p class="eyebrow welcome-eyebrow" id="welcome-eyebrow"></p>
+        <h1 class="welcome-title" id="welcome-title">
+          <span class="welcome-title__main" id="welcome-title-main"></span>
+          <span class="welcome-title__script" id="welcome-title-script"></span>
+        </h1>
+        <p class="welcome-subtitle" id="welcome-subtitle"></p>
+        <div class="welcome-actions">
+          <button type="button" class="btn-gold" id="enter-btn">
+            <span class="btn-gold__glow" aria-hidden="true"></span>
+            <span class="btn-gold__label" id="enter-btn-label"></span>
+            <span class="btn-gold__star" aria-hidden="true">✦</span>
+          </button>
+        </div>
+        <p class="welcome-hint" id="welcome-hint"></p>
+      </div>
+    </section>
+
+    <!-- 2. MAGICAL INTRO -->
+    <section id="intro" class="section section--intro" aria-labelledby="intro-heading">
+      <div class="container intro-container">
+        <p class="eyebrow" id="intro-eyebrow"></p>
+        <h2 class="section-heading" id="intro-heading"></h2>
+        <div class="intro-lines" id="intro-lines"></div>
+        <button type="button" class="scroll-cue" id="intro-scroll-cue" aria-label="Scroll to gallery">
+          <span class="scroll-cue__label" id="intro-scroll-label"></span>
+          <span class="scroll-cue__line" aria-hidden="true"></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE GOLDEN SAND GALLERY (10-15 PHOTOS) -->
+    <section id="gallery" class="section section--gallery" aria-labelledby="gallery-heading">
+      <div class="container gallery-container">
+        <div class="section-header">
+          <p class="eyebrow" id="gallery-eyebrow"></p>
+          <h2 class="section-heading" id="gallery-heading"></h2>
+          <p class="section-lead" id="gallery-lead"></p>
+        </div>
+
+        <!-- Highlighted live sand-particle instruction pill -->
+        <div class="sand-tip" role="note">
+          <span class="sand-tip__dot" aria-hidden="true"></span>
+          <span id="gallery-sand-tip"></span>
+        </div>
+
+        <!-- Subtle filter / view toggle bar -->
+        <div class="gallery-toolbar" role="group" aria-label="Gallery controls">
+          <button type="button" class="pill-btn is-active" data-gallery-filter="all" id="filter-all-btn"></button>
+          <button type="button" class="pill-btn" data-gallery-filter="featured" id="filter-featured-btn"></button>
+          <button type="button" class="pill-btn pill-btn--gold" id="scatter-all-btn">
+            <span aria-hidden="true">✧</span>
+            <span id="scatter-all-label"></span>
+          </button>
+        </div>
+
+        <!-- Interactive Constellation / Card Grid of Golden Sand Photo Canvases -->
+        <div class="gallery-grid" id="gallery-grid" role="list"></div>
+      </div>
+    </section>
+
+    <!-- 4. MEMORY CAPTIONS -->
+    <section id="memories" class="section section--memories" aria-labelledby="memories-heading">
+      <div class="container memories-container">
+        <div class="section-header">
+          <p class="eyebrow" id="memories-eyebrow"></p>
+          <h2 class="section-heading" id="memories-heading"></h2>
+          <p class="section-lead" id="memories-lead"></p>
+        </div>
+        <div class="memories-list" id="memories-list"></div>
+      </div>
+    </section>
+
+    <!-- 5. BIRTHDAY LETTER -->
+    <section id="letter" class="section section--letter" aria-labelledby="letter-heading">
+      <div class="container letter-container">
+        <div class="section-header">
+          <p class="eyebrow" id="letter-eyebrow"></p>
+          <h2 class="section-heading" id="letter-heading"></h2>
+        </div>
+        <div class="envelope-stage" id="envelope-stage"></div>
+      </div>
+    </section>
+
+    <!-- 6. GRAND FINALE -->
+    <section id="finale" class="section section--finale" aria-labelledby="finale-heading">
+      <div class="container finale-container">
+        <div class="finale-moon-mark" aria-hidden="true">
+          <span>✦</span>
+          <span class="finale-moon-mark__orb"></span>
+          <span>✦</span>
+        </div>
+        <p class="eyebrow" id="finale-eyebrow"></p>
+        <h2 class="finale-title" id="finale-heading">
+          <span class="finale-title__lead" id="finale-title-lead"></span>
+          <span class="finale-title__script" id="finale-title-script"></span>
+        </h2>
+        <p class="finale-message" id="finale-message"></p>
+        <p class="finale-wish-echo" id="finale-wish-echo" aria-live="polite"></p>
+        <div class="finale-actions">
+          <button type="button" class="btn-gold" id="make-wish-btn">
+            <span class="btn-gold__glow" aria-hidden="true"></span>
+            <span class="btn-gold__label" id="make-wish-label"></span>
+            <span class="btn-gold__star" aria-hidden="true">✧</span>
+          </button>
+          <button type="button" class="btn-ghost" id="replay-btn"></button>
+        </div>
+        <footer class="finale-footer" id="finale-footer"></footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- Fullscreen Interactive Golden Sand Photo Lightbox -->
+  <div
+    class="lightbox"
+    id="photo-lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    aria-labelledby="lightbox-title"
+  >
+    <div class="lightbox__backdrop" data-lightbox-close></div>
+    <div class="lightbox__dialog">
+      <div class="lightbox__topbar">
+        <span class="lightbox__counter" id="lightbox-counter"></span>
+        <button type="button" class="icon-btn" id="lightbox-close-btn" aria-label="Close memory">
+          ✕
+        </button>
+      </div>
+
+      <div class="lightbox__stage-wrap">
+        <button type="button" class="lightbox__nav lightbox__nav--prev" id="lightbox-prev-btn" aria-label="Previous memory">
+          ‹
+        </button>
+        <div class="lightbox__stage" id="lightbox-sand-stage"></div>
+        <button type="button" class="lightbox__nav lightbox__nav--next" id="lightbox-next-btn" aria-label="Next memory">
+          ›
+        </button>
+      </div>
+
+      <div class="lightbox__controls">
+        <button type="button" class="pill-btn pill-btn--gold" id="lightbox-scatter-btn">
+          <span aria-hidden="true">✦</span>
+          <span id="lightbox-scatter-label"></span>
+        </button>
+        <button type="button" class="pill-btn" id="lightbox-reform-btn">
+          <span id="lightbox-reform-label"></span>
+        </button>
+        <span class="lightbox__hint" id="lightbox-hint"></span>
+      </div>
+
+      <div class="lightbox__caption-card">
+        <div class="lightbox__meta">
+          <span class="lightbox__date" id="lightbox-date"></span>
+          <span class="lightbox__tag" id="lightbox-tag"></span>
+        </div>
+        <h3 class="lightbox__title" id="lightbox-title"></h3>
+        <p class="lightbox__caption" id="lightbox-caption"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Music Player -->
+  <aside class="music-player" id="music-player" aria-label="Background music player"></aside>
+
+  <!-- Wish Toast Container -->
+  <div class="floating-stars-layer" id="floating-stars-layer" aria-hidden="true"></div>
+
+  <!-- ES Module Entry Point -->
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

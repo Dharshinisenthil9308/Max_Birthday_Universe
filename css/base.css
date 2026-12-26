@@ -1,0 +1,411 @@
+/* ==========================================================================
+   BASE STYLES — Mobile-first reset, typography, twilight sky backdrop
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--sky-top);
+  color: var(--cream);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  overflow-x: hidden;
+  background: var(--sky-top);
+  color: var(--cream);
+  font-size: var(--text-base);
+  line-height: 1.65;
+}
+
+body.is-welcome-locked {
+  overflow: hidden;
+  height: 100svh;
+}
+
+body.is-lightbox-open {
+  overflow: hidden;
+}
+
+img,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 3px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(28, 21, 45, 0.8);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(216, 204, 242, 0.38), rgba(230, 198, 135, 0.42));
+  border-radius: 999px;
+}
+
+/* Layout helpers */
+.container {
+  width: min(100% - 2rem, var(--container-max));
+  margin-inline: auto;
+}
+
+.section {
+  position: relative;
+  z-index: var(--z-main);
+  width: 100%;
+  padding-block: clamp(4.5rem, 9vh, 7.5rem);
+}
+
+.eyebrow {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  opacity: 0.9;
+}
+
+.section-header {
+  max-width: 680px;
+  margin-inline: auto;
+  margin-bottom: var(--space-5);
+  text-align: center;
+}
+
+.section-heading {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: var(--text-2xl);
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  color: var(--cream);
+  text-shadow: var(--text-glow-gold);
+}
+
+.section-lead {
+  margin: 0;
+  color: var(--cream-dim);
+  font-weight: 300;
+  font-size: var(--text-base);
+}
+
+/* ==========================================================================
+   ATMOSPHERIC DEEP TWILIGHT PLUM-LAVENDER SKY BACKDROP
+   ========================================================================== */
+
+.cosmos-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-cosmos);
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--sky-top);
+}
+
+.cosmos-gradient {
+  position: absolute;
+  inset: -4%;
+  background:
+    radial-gradient(ellipse 90% 65% at 50% 8%, rgba(164, 134, 214, 0.28) 0%, transparent 62%),
+    radial-gradient(ellipse 75% 58% at 15% 72%, rgba(247, 198, 212, 0.16) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 55% at 88% 78%, rgba(250, 214, 191, 0.16) 0%, transparent 62%),
+    linear-gradient(175deg, var(--sky-top) 0%, var(--sky-mid) 44%, var(--sky-low) 78%, var(--sky-horizon) 100%);
+  transition: filter var(--dur-slow) var(--ease-silk), opacity var(--dur-slow) var(--ease-silk);
+}
+
+.cosmos-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(78px);
+  opacity: 0.42;
+  will-change: transform, opacity;
+  animation: driftGlow 18s ease-in-out infinite alternate;
+}
+
+.cosmos-glow--lavender {
+  width: 58vw;
+  height: 58vw;
+  max-width: 680px;
+  max-height: 680px;
+  top: -12%;
+  left: -10%;
+  background: radial-gradient(circle, rgba(216, 204, 242, 0.52), transparent 70%);
+}
+
+.cosmos-glow--blush {
+  width: 52vw;
+  height: 52vw;
+  max-width: 600px;
+  max-height: 600px;
+  top: 26%;
+  right: -12%;
+  background: radial-gradient(circle, rgba(247, 198, 212, 0.44), transparent 70%);
+  animation-duration: 22s;
+  animation-delay: -5s;
+}
+
+.cosmos-glow--peach {
+  width: 48vw;
+  height: 48vw;
+  max-width: 540px;
+  max-height: 540px;
+  bottom: -14%;
+  left: 16%;
+  background: radial-gradient(circle, rgba(250, 214, 191, 0.36), transparent 70%);
+  animation-duration: 24s;
+  animation-delay: -9s;
+}
+
+.cosmos-glow--gold {
+  width: 34vw;
+  height: 34vw;
+  max-width: 420px;
+  max-height: 420px;
+  top: 12%;
+  right: 16%;
+  opacity: 0.24;
+  background: radial-gradient(circle, rgba(245, 225, 176, 0.58), transparent 70%);
+  animation-duration: 16s;
+  animation-delay: -3s;
+}
+
+/* Soft luminous crescent moon motif in upper twilight sky */
+.cosmos-moon {
+  position: absolute;
+  top: clamp(2.5rem, 6vh, 4.5rem);
+  right: clamp(1.5rem, 8vw, 6rem);
+  width: clamp(58px, 9vw, 108px);
+  height: clamp(58px, 9vw, 108px);
+  opacity: 0.72;
+  transition: transform 1.4s var(--ease-dream), opacity 1.4s var(--ease-dream);
+}
+
+.cosmos-moon__halo {
+  position: absolute;
+  inset: -70%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 225, 176, 0.28) 0%, rgba(216, 204, 242, 0.14) 38%, transparent 72%);
+  animation: moonPulse 7s ease-in-out infinite;
+}
+
+.cosmos-moon__disc {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow: inset -14px -8px 0 0 rgba(255, 248, 240, 0.92), 0 0 28px rgba(245, 225, 176, 0.36);
+  transform: rotate(-18deg);
+  filter: drop-shadow(0 0 12px rgba(245, 225, 176, 0.45));
+}
+
+.universe-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Subtle floating translucent butterflies layer */
+.cosmos-butterflies {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.butterfly {
+  position: absolute;
+  width: var(--b-size, 20px);
+  height: var(--b-size, 20px);
+  left: var(--b-x, 50%);
+  top: var(--b-y, 50%);
+  opacity: var(--b-alpha, 0.45);
+  color: var(--b-color, var(--gold-bright));
+  filter: drop-shadow(0 0 8px rgba(245, 225, 176, 0.45));
+  animation: butterflyDrift var(--b-dur, 16s) ease-in-out infinite var(--b-delay, 0s);
+}
+
+.butterfly svg {
+  width: 100%;
+  height: 100%;
+}
+
+.butterfly .wing-left {
+  transform-origin: 50% 55%;
+  animation: flapLeft var(--b-flap, 1.8s) ease-in-out infinite;
+}
+
+.butterfly .wing-right {
+  transform-origin: 50% 55%;
+  animation: flapRight var(--b-flap, 1.8s) ease-in-out infinite;
+}
+
+.cosmos-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 85% 80% at 50% 50%, transparent 45%, rgba(20, 13, 34, 0.5) 100%);
+}
+
+/* Finale luminous sky intensification */
+body.is-finale-active .cosmos-glow--gold {
+  opacity: 0.46;
+}
+
+body.is-finale-active .cosmos-glow--blush {
+  opacity: 0.56;
+}
+
+body.is-finale-active .cosmos-moon {
+  transform: scale(1.18) translateY(-10px);
+  opacity: 0.95;
+}
+
+/* Reveal helper for GSAP / graceful fallback */
+[data-reveal] {
+  will-change: transform, opacity;
+}
+
+.floating-stars-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-effects);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.wishing-star {
+  position: fixed;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8f0 0%, #f5e1b0 55%, transparent 100%);
+  box-shadow: 0 0 18px 4px rgba(245, 225, 176, 0.72);
+  pointer-events: none;
+}
+
+.wishing-star::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 85px;
+  height: 2px;
+  transform: translateY(-50%);
+  background: linear-gradient(90deg, transparent, rgba(245, 225, 176, 0.75));
+  border-radius: 999px;
+}
+
+@keyframes driftGlow {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(4%, -5%, 0) scale(1.08);
+  }
+}
+
+@keyframes moonPulse {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes butterflyDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-6deg);
+  }
+  25% {
+    transform: translate3d(22px, -28px, 0) rotate(8deg);
+  }
+  50% {
+    transform: translate3d(-12px, -54px, 0) rotate(-10deg);
+  }
+  75% {
+    transform: translate3d(18px, -20px, 0) rotate(6deg);
+  }
+}
+
+@keyframes flapLeft {
+  0%, 100% {
+    transform: scaleX(1) rotate(0deg);
+  }
+  50% {
+    transform: scaleX(0.32) rotate(-8deg);
+  }
+}
+
+@keyframes flapRight {
+  0%, 100% {
+    transform: scaleX(1) rotate(0deg);
+  }
+  50% {
+    transform: scaleX(0.32) rotate(8deg);
+  }
+}
+
+@media (min-width: 768px) {
+  .container {
+    width: min(100% - 4rem, var(--container-max));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .cosmos-glow,
+  .cosmos-moon__halo,
+  .butterfly,
+  .butterfly .wing-left,
+  .butterfly .wing-right {
+    animation: none !important;
+  }
+}
